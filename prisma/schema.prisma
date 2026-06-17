@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  STAFF
+}
+
+enum Condition {
+  NEW
+  USED
+  RECONDITIONED
+}
+
+enum Availability {
+  IN_STOCK
+  OUT_OF_STOCK
+  ON_REQUEST
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  CONVERTED
+  CLOSED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(STAFF)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Category {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  imageUrl    String?
+  products    Product[]
+  createdAt   DateTime  @default(now())
+}
+
+model Brand {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  slug        String    @unique
+  logoUrl     String?
+  description String?
+  products    Product[]
+  createdAt   DateTime  @default(now())
+}
+
+model Vehicle {
+  id        String         @id @default(uuid())
+  make      String         @unique
+  imageUrl  String?
+  models    VehicleModel[]
+  createdAt DateTime       @default(now())
+}
+
+model VehicleModel {
+  id              String                 @id @default(uuid())
+  vehicleId       String
+  vehicle         Vehicle                @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  name            String
+  yearStart       Int?
+  yearEnd         Int?
+  engine          String?
+  fuelType        String?
+  transmission    String?
+  compatibilities ProductCompatibility[]
+  createdAt       DateTime               @default(now())
+}
+
+model Product {
+  id              String                 @id @default(uuid())
+  name            String
+  slug            String                 @unique
+  sku             String                 @unique
+  description     String?
+  condition       Condition              @default(NEW)
+  price           Float?
+  availability    Availability           @default(ON_REQUEST)
+  stockStatus     Availability           @default(ON_REQUEST)
+  categoryId      String
+  category        Category               @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brandId         String?
+  brand           Brand?                 @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  images          ProductImage[]
+  compatibilities ProductCompatibility[]
+  inquiries       Inquiry[]
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+}
+
+model ProductImage {
+  id        String   @id @default(uuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model ProductCompatibility {
+  id             String       @id @default(uuid())
+  productId      String
+  product        Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  vehicleModelId String
+  vehicleModel   VehicleModel @relation(fields: [vehicleModelId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+
+  @@unique([productId, vehicleModelId])
+}
+
+model Inquiry {
+  id           String        @id @default(uuid())
+  customerName String
+  phone        String
+  productId    String?
+  product      Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+  status       InquiryStatus @default(NEW)
+  createdAt    DateTime      @default(now())
+}
+
+model Media {
+  id         String   @id @default(uuid())
+  url        String
+  type       String   // e.g. "image/png"
+  uploadedAt DateTime @default(now())
+}
+
+model Settings {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  label     String?
+  updatedAt DateTime @updatedAt
+}
