@@ -12,7 +12,7 @@ export default async function Home() {
     prisma.settings.findUnique({ where: { key: 'whatsapp_number' } }),
   ]);
 
-  const waNumber = whatsappSetting?.value || '254710896687';
+  const waNumber = whatsappSetting?.value || '254706563611';
   const waUrl = `https://wa.me/${waNumber}`;
 
   const availabilityLabel: Record<string, string> = {
