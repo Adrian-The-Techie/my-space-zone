@@ -90,7 +90,7 @@ export default function AdminSettingsPage() {
                     type="text"
                     value={settings["whatsapp_number"] || ""}
                     onChange={(e) => setSettings({ ...settings, whatsapp_number: e.target.value })}
-                    placeholder="e.g., 254710896687"
+                    placeholder="e.g., 254706563611"
                     className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
                   />
                   <p className="text-xs text-gray-500">Must include country code, no + sign.</p>

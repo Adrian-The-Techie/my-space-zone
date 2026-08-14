@@ -8,11 +8,11 @@ export default async function ContactPage() {
   const settings = await prisma.settings.findMany({
     where: { key: { in: ['whatsapp_number', 'contact_email'] } }
   });
-  
+
   const cfg: Record<string, string> = {};
   settings.forEach(s => { cfg[s.key] = s.value });
 
-  const waNumber = cfg['whatsapp_number'] || '254710896687';
+  const waNumber = cfg['whatsapp_number'] || '254706563611';
   const email = cfg['contact_email'] || 'info@mysparezone.co.ke';
   const formattedWa = `+${waNumber.substring(0, 3)} ${waNumber.substring(3, 6)} ${waNumber.substring(6)}`;
 
